@@ -40,26 +40,19 @@ class BrokerService:
             return {'USDT': 0.0, base_asset: 0.0}
 
     def execute_order(self, symbol, side, amount_usdt):
-        """Ejecuta una orden de compra o venta con protección de LOT_SIZE."""
         try:
-            # 1. Obtener precio actual
             ticker = self.client.get_symbol_ticker(symbol=symbol)
             price = float(ticker['price'])
             
-            # 2. Calcular la cantidad matemática cruda
             raw_quantity = amount_usdt / price
             
-            # === 3. EL FIX DEL LOT_SIZE (Truncar decimales) ===
-            # Para ETH y BTC, 4 decimales es el estándar seguro.
             precision = 4
             factor = 10 ** precision
             
-            # math.floor corta los decimales extra sin redondear hacia arriba
             quantity = math.floor(raw_quantity * factor) / factor 
             
             print(f"🚀 Ejecutando orden {side} en {symbol} | Cantidad limpia: {quantity} (Aprox ${amount_usdt})")
 
-            # 4. Enviar la orden a Binance
             if side == 'BUY':
                 order = self.client.create_order(
                     symbol=symbol,
